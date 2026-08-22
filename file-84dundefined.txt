@@ -1,0 +1,8 @@
+# Clone and setup
+git clone https://github.com/yourusername/ai-hacker-academy.git
+cd ai-hacker-academy
+chmod +x setup.sh
+./setup.sh
+
+# Or manual:
+docker-compose up -d --build
