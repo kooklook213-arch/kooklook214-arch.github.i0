@@ -1,0 +1,73 @@
+:root {
+  --bg-primary: #070B12;
+  --bg-secondary: #0D1520;
+  --bg-tertiary: #111C2D;
+  --border-primary: #192535;
+  --border-secondary: #2F4260;
+  --text-primary: #C8D6E5;
+  --text-secondary: #7A90A8;
+  --accent-gold: #E8A020;
+  --accent-emerald: #34D399;
+  --accent-red: #F87171;
+  --accent-blue: #4B9FFF;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-secondary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-gold);
+}
+
+/* Selection */
+::selection {
+  background: rgba(232, 160, 32, 0.3);
+  color: white;
+}
+
+/* Animations */
+@keyframes pulse-gold {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-pulse-gold {
+  animation: pulse-gold 2s ease-in-out infinite;
+}
+
+/* Terminal overrides */
+.xterm {
+  padding: 8px;
+}
+
+.xterm-viewport {
+  background-color: transparent !important;
+}
+
+/* Focus states */
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent-gold) !important;
+  box-shadow: 0 0 0 2px rgba(232, 160, 32, 0.1);
+}
+
+/* Button hover effects */
+button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+button:not(:disabled):active {
+  transform: translateY(0);
+}

@@ -1,0 +1,21 @@
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App';
+import './styles/cyber-theme.css';
+import { Toaster } from 'react-hot-toast';
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <App />
+    <Toaster 
+      position="top-right"
+      toastOptions={{
+        style: {
+          background: '#111C2D',
+          color: '#C8D6E5',
+          border: '1px solid #2F4260',
+        },
+      }}
+    />
+  </React.StrictMode>
+);

@@ -1,0 +1,9 @@
+---
+
+## 🎯 DEPLOYMENT
+
+### One-Command Deploy:
+```bash
+git clone https://github.com/yourusername/ai-hacker-academy.git
+cd ai-hacker-academy
+docker-compose up -d

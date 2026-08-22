@@ -1,0 +1,29 @@
+FROM kalilinux/kali-rolling
+
+# Install essential tools
+RUN apt-get update && apt-get install -y \
+    nmap \
+    nuclei \
+    python3 \
+    python3-pip \
+    curl \
+    wget \
+    git \
+    vim \
+    netcat-traditional \
+    dnsutils \
+    whois \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install BBOT
+RUN pip3 install bbot
+
+# Install Shodan CLI
+RUN pip3 install shodan
+
+# Create sandbox user
+RUN useradd -m -s /bin/bash sandbox
+USER sandbox
+WORKDIR /home/sandbox
+
+# Security: No root access, limited capabilities

@@ -1,0 +1,61 @@
+ai-hacker-academy/
+├── 📂 backend/
+│   ├── 📂 src/
+│   │   ├── 📂 agents/
+│   │   │   ├── codex-agent.js
+│   │   │   ├── claude-agent.js
+│   │   │   ├── pentestgpt-agent.js
+│   │   │   └── custom-agent.js
+│   │   ├── 📂 sandbox/
+│   │   │   ├── docker-sandbox.js
+│   │   │   ├── security-gate.js
+│   │   │   └── command-validator.js
+│   │   ├── 📂 mcp/
+│   │   │   ├── mcp-server.js
+│   │   │   └── tool-registry.js
+│   │   ├── 📂 api/
+│   │   │   ├── routes.js
+│   │   │   ├── websocket.js
+│   │   │   └── auth.js
+│   │   ├── 📂 tools/
+│   │   │   ├── nmap-wrapper.js
+│   │   │   ├── nuclei-wrapper.js
+│   │   │   ├── bbot-wrapper.js
+│   │   │   └── shodan-wrapper.js
+│   │   ├── app.js
+│   │   └── config.js
+│   ├── package.json
+│   ├── Dockerfile
+│   └── .env.example
+├── 📂 frontend/
+│   ├── 📂 src/
+│   │   ├── 📂 components/
+│   │   │   ├── Terminal.jsx
+│   │   │   ├── AgentSelector.jsx
+│   │   │   ├── ToolPanel.jsx
+│   │   │   ├── ExecutionLog.jsx
+│   │   │   └── SecurityGate.jsx
+│   │   ├── 📂 hooks/
+│   │   │   ├── useWebSocket.js
+│   │   │   └── useAgent.js
+│   │   ├── 📂 styles/
+│   │   │   └── cyber-theme.css
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+├── 📂 sandbox/
+│   ├── Dockerfile
+│   ├── 📂 tools/
+│   │   ├── install-tools.sh
+│   │   └── tool-config.yaml
+│   ├── security-profile.json
+│   └── docker-compose.yml
+├── 📂 docs/
+│   ├── API.md
+│   ├── SECURITY.md
+│   └── DEPLOYMENT.md
+├── docker-compose.yml
+├── README.md
+└── LICENSE

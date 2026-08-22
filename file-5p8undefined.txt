@@ -1,0 +1,191 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Terminal as XTerm } from 'xterm';
+import { FitAddon } from 'xterm-addon-fit';
+import { WebLinksAddon } from 'xterm-addon-web-links';
+import 'xterm/css/xterm.css';
+import { Play, Square, Trash2, Shield } from 'lucide-react';
+import { useAgentStore } from '../store/agentStore';
+
+export function Terminal() {
+  const terminalRef = useRef(null);
+  const xtermRef = useRef(null);
+  const fitAddonRef = useRef(null);
+  const wsRef = useRef(null);
+  const [connected, setConnected] = useState(false);
+  const [command, setCommand] = useState('');
+  const { currentAgent, token } = useAgentStore();
+
+  useEffect(() => {
+    // Initialize xterm
+    const term = new XTerm({
+      theme: {
+        background: '#05080E',
+        foreground: '#C8D6E5',
+        cursor: '#E8A020',
+        selectionBackground: '#2F4260',
+        black: '#070B12',
+        red: '#F87171',
+        green: '#34D399',
+        yellow: '#E8A020',
+        blue: '#4B9FFF',
+        magenta: '#A78BFA',
+        cyan: '#22D3EE',
+        white: '#C8D6E5',
+      },
+      fontFamily: 'JetBrains Mono, monospace',
+      fontSize: 13,
+      cursorBlink: true,
+      scrollback: 10000,
+    });
+
+    const fitAddon = new FitAddon();
+    term.loadAddon(fitAddon);
+    term.loadAddon(new WebLinksAddon());
+
+    term.open(terminalRef.current);
+    fitAddon.fit();
+
+    xtermRef.current = term;
+    fitAddonRef.current = fitAddon;
+
+    // Connect WebSocket
+    const ws = new WebSocket(`ws://${window.location.host}/ws`);
+    
+    ws.onopen = () => {
+      setConnected(true);
+      term.writeln('\r\n\x1b[32m[+] Connected to AI Hacker Academy Terminal\x1b[0m');
+      term.writeln('\x1b[33m[*] Waiting for authorization...\x1b[0m\r\n');
+      
+      // Send auth token
+      if (token) {
+        ws.send(JSON.stringify({ type: 'auth', token }));
+      }
+    };
+
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      
+      switch (data.type) {
+        case 'auth':
+          if (data.status === 'success') {
+            term.writeln('\x1b[32m[+] Authorization verified\x1b[0m');
+            term.writeln('\x1b[36m[*] Sandbox environment ready\x1b[0m\r\n');
+            term.write('$ ');
+          } else {
+            term.writeln(`\x1b[31m[!] ${data.message}\x1b[0m\r\n`);
+          }
+          break;
+        case 'output':
+          term.write(data.data);
+          break;
+        case 'prompt':
+          term.write(data.data);
+          break;
+        case 'error':
+          term.writeln(`\x1b[31m[!] Error: ${data.message}\x1b[0m`);
+          term.write('$ ');
+          break;
+      }
+    };
+
+    ws.onclose = () => {
+      setConnected(false);
+      term.writeln('\r\n\x1b[31m[!] Connection closed\x1b[0m');
+    };
+
+    wsRef.current = ws;
+
+    // Handle resize
+    const handleResize = () => fitAddon.fit();
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      ws.close();
+      term.dispose();
+    };
+  }, [token]);
+
+  const sendCommand = () => {
+    if (!command.trim() || !wsRef.current) return;
+    
+    wsRef.current.send(JSON.stringify({
+      type: 'execute',
+      command: command.trim()
+    }));
+    
+    setCommand('');
+  };
+
+  const quickCommands = [
+    { label: 'Nmap Scan', cmd: 'nmap -sV -sC target.com' },
+    { label: 'Nuclei CVE', cmd: 'nuclei -u target.com -severity critical' },
+    { label: 'BBOT Recon', cmd: 'bbot -t target.com -f subdomain-enum' },
+    { label: 'Shodan Search', cmd: 'shodan search "apache" --limit 10' },
+  ];
+
+  return (
+    <div className="space-y-4">
+      {/* Toolbar */}
+      <div className="flex items-center justify-between bg-[#111C2D] p-3 rounded-lg border border-[#192535]">
+        <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2">
+            <span className={`w-2 h-2 rounded-full ${connected ? 'bg-emerald-400' : 'bg-red-400'}`} />
+            <span className="text-xs text-slate-400">
+              {connected ? 'Connected' : 'Disconnected'}
+            </span>
+          </div>
+          <div className="h-4 w-px bg-[#2F4260]" />
+          <span className="text-xs text-slate-400">
+            Agent: {currentAgent || 'Manual'}
+          </span>
+        </div>
+        
+        <div className="flex items-center space-x-2">
+          {quickCommands.map((qc) => (
+            <button
+              key={qc.label}
+              onClick={() => {
+                setCommand(qc.cmd);
+                if (wsRef.current) {
+                  wsRef.current.send(JSON.stringify({
+                    type: 'execute',
+                    command: qc.cmd
+                  }));
+                }
+              }}
+              className="px-3 py-1.5 bg-[#0D1520] text-xs text-slate-300 rounded border border-[#2F4260] hover:border-amber-500/50 hover:text-amber-400 transition"
+            >
+              {qc.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Terminal */}
+      <div className="relative bg-[#05080E] rounded-lg border border-[#192535] overflow-hidden">
+        <div ref={terminalRef} className="h-[500px] p-4" />
+      </div>
+
+      {/* Command Input */}
+      <div className="flex items-center space-x-2">
+        <span className="text-emerald-400 font-mono text-sm">$</span>
+        <input
+          type="text"
+          value={command}
+          onChange={(e) => setCommand(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && sendCommand()}
+          placeholder="Enter command..."
+          className="flex-1 bg-[#111C2D] border border-[#2F4260] rounded px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/50"
+        />
+        <button
+          onClick={sendCommand}
+          className="px-4 py-2 bg-amber-500 text-black font-medium text-sm rounded hover:bg-amber-400 transition flex items-center space-x-2"
+        >
+          <Play className="w-4 h-4" />
+          <span>Execute</span>
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - SHODAN_API_KEY=${SHODAN_API_KEY}
+      - REQUIRE_AUTH=true
+      - MAX_EXEC_TIME=300000
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./logs:/app/logs
+    networks:
+      - ai-hacker-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - ai-hacker-network
+    restart: unless-stopped
+
+  sandbox:
+    build:
+      context: ./sandbox
+      dockerfile: Dockerfile
+    image: ai-hacker-sandbox:latest
+    # Don't start - created dynamically by backend
+    entrypoint: ["echo", "Sandbox image ready"]
+    networks:
+      - ai-hacker-network
+
+networks:
+  ai-hacker-network:
+    driver: bridge

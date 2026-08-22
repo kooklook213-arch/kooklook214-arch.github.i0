@@ -1,0 +1,105 @@
+import React, { useState, useEffect } from 'react';
+import { Terminal } from './components/Terminal';
+import { AgentSelector } from './components/AgentSelector';
+import { ToolPanel } from './components/ToolPanel';
+import { ExecutionLog } from './components/ExecutionLog';
+import { SecurityGate } from './components/SecurityGate';
+import { useAgentStore } from './store/agentStore';
+import { Shield, Terminal as TerminalIcon, Cpu, Activity, Lock } from 'lucide-react';
+
+function App() {
+  const [activeTab, setActiveTab] = useState('terminal');
+  const [authorized, setAuthorized] = useState(false);
+  const { currentAgent, setAgent } = useAgentStore();
+
+  return (
+    <div className="min-h-screen bg-[#070B12] text-slate-200">
+      {/* Header */}
+      <header className="border-b border-[#192535] bg-[#0D1520] px-6 py-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-4">
+            <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/50 flex items-center justify-center">
+              <Shield className="w-5 h-5 text-amber-500" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-white flex items-center gap-2">
+                AI Hacker Academy
+                <span className="text-xs px-2 py-0.5 bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/30">
+                  v2.0
+                </span>
+              </h1>
+              <p className="text-xs text-slate-400">Autonomous Security Testing Platform</p>
+            </div>
+          </div>
+
+          <div className="flex items-center space-x-6">
+            <div className="flex items-center space-x-2 text-xs">
+              <span className={`w-2 h-2 rounded-full ${authorized ? 'bg-emerald-400 animate-pulse' : 'bg-red-400'}`} />
+              <span className={authorized ? 'text-emerald-400' : 'text-red-400'}>
+                {authorized ? 'Authorized' : 'Not Authorized'}
+              </span>
+            </div>
+            <div className="flex items-center space-x-2 text-xs text-slate-400">
+              <Cpu className="w-4 h-4" />
+              <span>Agent: {currentAgent || 'None'}</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Navigation */}
+      <nav className="border-b border-[#192535] bg-[#0D1520] px-6">
+        <div className="flex space-x-1">
+          {[
+            { id: 'terminal', label: 'Terminal', icon: TerminalIcon },
+            { id: 'agents', label: 'AI Agents', icon: Cpu },
+            { id: 'tools', label: 'Tools', icon: Activity },
+            { id: 'logs', label: 'Execution Log', icon: Activity },
+            { id: 'auth', label: 'Authorization', icon: Lock },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center space-x-2 px-4 py-3 text-sm font-medium transition-colors border-b-2 ${
+                activeTab === tab.id
+                  ? 'text-amber-400 border-amber-400 bg-amber-400/5'
+                  : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-[#111C2D]'
+              }`}
+            >
+              <tab.icon className="w-4 h-4" />
+              <span>{tab.label}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      {/* Main Content */}
+      <main className="p-6">
+        {!authorized && activeTab !== 'auth' && (
+          <div className="mb-4 p-4 bg-red-500/10 border border-red-500/30 rounded-lg flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <Lock className="w-5 h-5 text-red-400" />
+              <span className="text-red-400 text-sm">
+                Authorization required. Please authorize a target in the Authorization tab.
+              </span>
+            </div>
+            <button
+              onClick={() => setActiveTab('auth')}
+              className="px-4 py-2 bg-red-500/20 text-red-400 text-xs rounded hover:bg-red-500/30 transition"
+            >
+              Authorize Now
+            </button>
+          </div>
+        )}
+
+        {activeTab === 'terminal' && <Terminal />}
+        {activeTab === 'agents' && <AgentSelector />}
+        {activeTab === 'tools' && <ToolPanel />}
+        {activeTab === 'logs' && <ExecutionLog />}
+        {activeTab === 'auth' && <SecurityGate onAuthorize={setAuthorized} />}
+      </main>
+    </div>
+  );
+}
+
+export default App;

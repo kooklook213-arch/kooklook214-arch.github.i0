@@ -1,0 +1,50 @@
+# 🤖 AI Hacker Academy
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Docker](https://img.shields.io/badge/Docker-Ready-blue.svg)]()
+[![Security](https://img.shields.io/badge/Security-Sandboxed-success.svg)]()
+
+A comprehensive open-source platform for AI-powered penetration testing education and authorized security assessments.
+
+## 🚀 Features
+
+- **Multi-Agent Support**: OpenAI Codex, Claude Code, PentestGPT, Custom MCP
+- **150+ Security Tools**: Nmap, Nuclei, BBOT, Shodan, and more
+- **Sandboxed Execution**: Docker-based isolation for safe tool execution
+- **Real-time Terminal**: WebSocket-powered interactive terminal
+- **Security Gate**: Explicit authorization and command validation
+- **Audit Logging**: Complete execution history for compliance
+
+## 🛡️ Security First
+
+- ✅ Explicit authorization required for all operations
+- ✅ Docker sandboxing with limited capabilities
+- ✅ Command injection protection
+- ✅ Dangerous command blocking
+- ✅ Complete audit trails
+
+## 🏁 Quick Start
+
+### Prerequisites
+- Docker & Docker Compose
+- OpenAI API Key (optional)
+- Anthropic API Key (optional)
+
+### Installation
+
+```bash
+# Clone repository
+git clone https://github.com/yourusername/ai-hacker-academy.git
+cd ai-hacker-academy
+
+# Create environment file
+cp backend/.env.example backend/.env
+
+# Edit .env with your API keys
+nano backend/.env
+
+# Start services
+docker-compose up -d
+
+# Access platform
+open http://localhost

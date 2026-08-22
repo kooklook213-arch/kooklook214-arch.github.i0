@@ -1,0 +1,143 @@
+import React from 'react';
+import { useAgentStore } from '../store/agentStore';
+import { Cpu, Zap, Shield, Terminal } from 'lucide-react';
+import toast from 'react-hot-toast';
+
+const agents = [
+  {
+    id: 'codex',
+    name: 'OpenAI Codex',
+    description: 'Autonomous coding agent with tool use capabilities',
+    icon: Zap,
+    color: 'text-emerald-400',
+    bgColor: 'bg-emerald-500/10',
+    borderColor: 'border-emerald-500/30',
+    features: ['Code execution', 'File operations', 'Web browsing', 'API calls']
+  },
+  {
+    id: 'claude',
+    name: 'Claude Code',
+    description: 'Anthropic\'s CLI agent with extended thinking',
+    icon: Cpu,
+    color: 'text-amber-400',
+    bgColor: 'bg-amber-500/10',
+    borderColor: 'border-amber-500/30',
+    features: ['Bash commands', 'File editing', 'Git operations', 'Security analysis']
+  },
+  {
+    id: 'pentestgpt',
+    name: 'PentestGPT',
+    description: 'Specialized penetration testing AI',
+    icon: Shield,
+    color: 'text-red-400',
+    bgColor: 'bg-red-500/10',
+    borderColor: 'border-red-500/30',
+    features: ['Vulnerability scanning', 'Exploit suggestions', 'Report generation', 'CTF solving']
+  },
+  {
+    id: 'custom',
+    name: 'Custom MCP Agent',
+    description: 'Your own configured agent with 150+ tools',
+    icon: Terminal,
+    color: 'text-blue-400',
+    bgColor: 'bg-blue-500/10',
+    borderColor: 'border-blue-500/30',
+    features: ['Nmap', 'Nuclei', 'BBOT', 'Shodan', 'Custom tools']
+  }
+];
+
+export function AgentSelector() {
+  const { currentAgent, setAgent } = useAgentStore();
+
+  const activateAgent = async (agentId) => {
+    try {
+      // Test connection
+      const response = await fetch('/api/health');
+      if (!response.ok) throw new Error('Backend not connected');
+      
+      setAgent(agentId);
+      toast.success(`${agents.find(a => a.id === agentId)?.name} activated`);
+    } catch (error) {
+      toast.error('Failed to activate agent: ' + error.message);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-semibold text-white">Select AI Agent</h2>
+        <span className="text-xs text-slate-400">
+          Active: <span className="text-amber-400">{currentAgent || 'None'}</span>
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {agents.map((agent) => (
+          <div
+            key={agent.id}
+            onClick={() => activateAgent(agent.id)}
+            className={`p-5 rounded-lg border cursor-pointer transition-all ${
+              currentAgent === agent.id
+                ? 'border-amber-500 bg-amber-500/5'
+                : 'border-[#2F4260] bg-[#111C2D] hover:border-slate-500'
+            }`}
+          >
+            <div className="flex items-start justify-between mb-3">
+              <div className={`w-10 h-10 rounded-lg ${agent.bgColor} border ${agent.borderColor} flex items-center justify-center`}>
+                <agent.icon className={`w-5 h-5 ${agent.color}`} />
+              </div>
+              {currentAgent === agent.id && (
+                <span className="px-2 py-1 bg-amber-500 text-black text-[10px] font-bold rounded">
+                  ACTIVE
+                </span>
+              )}
+            </div>
+            
+            <h3 className="text-white font-semibold mb-1">{agent.name}</h3>
+            <p className="text-xs text-slate-400 mb-3">{agent.description}</p>
+            
+            <div className="flex flex-wrap gap-2">
+              {agent.features.map((feature) => (
+                <span
+                  key={feature}
+                  className="px-2 py-1 bg-[#0D1520] text-[10px] text-slate-400 rounded border border-[#2F4260]"
+                >
+                  {feature}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Agent Configuration */}
+      <div className="mt-8 p-5 bg-[#111C2D] rounded-lg border border-[#2F4260]">
+        <h3 className="text-white font-semibold mb-4">Agent Configuration</h3>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs text-slate-400 mb-2">Model</label>
+            <select className="w-full bg-[#0D1520] border border-[#2F4260] rounded px-3 py-2 text-sm text-white">
+              <option>gpt-4o</option>
+              <option>claude-3-5-sonnet</option>
+              <option>codex-latest</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs text-slate-400 mb-2">Max Tokens</label>
+            <input
+              type="number"
+              defaultValue={4096}
+              className="w-full bg-[#0D1520] border border-[#2F4260] rounded px-3 py-2 text-sm text-white"
+            />
+          </div>
+        </div>
+        <div className="mt-4">
+          <label className="flex items-center space-x-2">
+            <input type="checkbox" className="accent-amber-500" defaultChecked />
+            <span className="text-sm text-slate-300">Auto-approve safe commands</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  );
+}
